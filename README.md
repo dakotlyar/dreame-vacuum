@@ -1,3 +1,13 @@
+> [!NOTE]
+> This is a fork of [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) for robots served by
+> [MOVA Local](https://github.com/dakotlyar/mova-local-ha) instead of the Dreame cloud. It is v2.0.3 with one
+> line changed in `dreame/protocol.py`: the login connection also trusts the certificate authority the
+> integration already uses for MQTT, because the local server's certificate doesn't pass the public checks.
+>
+> If your robot uses the Dreame cloud, use the original. Please don't report problems with this fork there.
+>
+> To install it, add this repository to HACS as a custom integration and pick the latest `-local` release.
+
 <center>
 <div align="center">
 
