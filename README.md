@@ -1,8 +1,12 @@
 > [!NOTE]
 > This is a fork of [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) for robots served by
-> [MOVA Local](https://github.com/dakotlyar/mova-local-ha) instead of the Dreame cloud. It is v2.0.3 with one
-> line changed in `dreame/protocol.py`: the login connection also trusts the certificate authority the
-> integration already uses for MQTT, because the local server's certificate doesn't pass the public checks.
+> [MOVA Local](https://github.com/dakotlyar/mova-local-ha) instead of the Dreame cloud. It is v2.0.3 with two
+> small changes:
+>
+> - `dreame/protocol.py`: the login connection also trusts the certificate authority the integration already uses
+>   for MQTT, because the local server's certificate doesn't pass the public checks.
+> - `dreame/map.py`: obstacle photos that arrive as plain JPEGs are shown as they are. The local server sends them
+>   unencrypted, and the original tries to decrypt every photo.
 >
 > If your robot uses the Dreame cloud, use the original. Please don't report problems with this fork there.
 >

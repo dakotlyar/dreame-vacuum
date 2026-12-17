@@ -1239,6 +1239,8 @@ class DreameMapVacuumMapManager:
                             obstacle.file_name,
                         )
                         file = self._protocol.cloud.get_device_file(obstacle.file_name, "obstacle")
+                        if file and file[:2] == bytes((0xFF, 0xD8)):  # local-cloud patch: plain photo
+                            return file, obstacle
                         if file:
                             key = self.get_aes_key()
                             if not key:
