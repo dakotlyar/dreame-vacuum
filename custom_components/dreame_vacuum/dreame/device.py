@@ -914,6 +914,7 @@ class DreameVacuumDevice:
         if DreameVacuumProperty.CLEANING_PROGRESS_INFO in properties and (
             not self._ready or DreameVacuumProperty.CLEANING_PROGRESS_INFO.value in self.data
         ):
+            # Some firmware never answers this property; the device is still reachable then
             result = self._protocol.get_properties(
                 [
                     {
@@ -921,9 +922,13 @@ class DreameVacuumDevice:
                         **self.property_mapping[DreameVacuumProperty.CLEANING_PROGRESS_INFO],
                     }
                 ],
+                retry_count=0,
                 timeout=10,
+                optional=True,
             )
-            if result is not None:
+            if result is None:
+                _LOGGER.info("Cleaning progress info not answered, skipped")
+            else:
                 results.extend(result)
 
         if self._push_time:

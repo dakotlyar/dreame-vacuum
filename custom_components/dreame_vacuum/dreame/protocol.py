@@ -14,6 +14,7 @@ import struct
 import warnings
 import errno
 import gzip
+import ipaddress
 from threading import Thread, Lock
 from time import sleep
 import time, locale
@@ -64,6 +65,22 @@ z0PJitlGIfun4TuQQhVCf5B2aA==
 """
 
 _LOGGER = logging.getLogger(__name__)
+
+_LOCAL_HOSTS: dict[str, bool] = {}
+
+
+def _is_local_host(host: str) -> bool:
+    """True when host resolves only to private addresses: a local server (MOVA Local) answers for the vendor
+    cloud there, with the vendor's own certificate chain and broker."""
+    if not host:
+        return False
+    if host not in _LOCAL_HOSTS:
+        try:
+            addresses = {a[4][0] for a in socket.getaddrinfo(host, None)}
+        except OSError:
+            return False
+        _LOCAL_HOSTS[host] = bool(addresses) and all(ipaddress.ip_address(a).is_private for a in addresses)
+    return _LOCAL_HOSTS[host]
 
 
 def _run_callback(callback, response) -> None:
@@ -783,7 +800,7 @@ class DreameVacuumDreameHomeCloudProtocol:
                     sock = None
                 fresh = sock is None
                 if fresh:
-                    sock = self.DreameTLSSocket(host, port, host, timeout, s).connect()
+                    sock = self.DreameTLSSocket(host, port, host, timeout, s, private_ca=_is_local_host(host)).connect()
                     sock.keep_alive = 8
                     sock.last_used = time.monotonic()
                     self._conns[key] = sock
@@ -1176,29 +1193,33 @@ class DreameVacuumDreameHomeCloudProtocol:
                             self._set_client_key()
                             self._client.connect_timeout = 10
                             self._client.disable_logger()
-                            host_name = f"{self._strings[91]}{self._region or self._country}{self._strings[0]}"
+                            # A local server (MOVA Local) is reached at the broker the device record names;
+                            # the vendor cloud is reached through its own resolver.
+                            local_server = _is_local_host(host[0])
+                            host_name = host[0] if local_server else f"{self._strings[91]}{self._region or self._country}{self._strings[0]}"
                             resolved_ip = None
-                            s = self._strings
-                            try:
-                                response = requests.get(
-                                    f"https://{s[92]}{s[95]}",
-                                    params={
-                                        s[100]: (ts := int(time.time())),
-                                        s[93]: host_name,
-                                        "type": "1",
-                                        s[101]: s[96],
-                                        s[94]: s[99],
-                                        s[98]: hashlib.sha256(f"{s[97]}{ts}{host_name}{s[99]}".encode()).hexdigest(),
-                                    },
-                                    timeout=3,
-                                )
-                                if response.status_code == 200:
-                                    for answer in reversed(response.json().get(s[102], [])):
-                                        if answer.get("type") == 1:
-                                            resolved_ip = answer["data"]
-                                            break
-                            except Exception:
-                                pass
+                            if not local_server:
+                                s = self._strings
+                                try:
+                                    response = requests.get(
+                                        f"https://{s[92]}{s[95]}",
+                                        params={
+                                            s[100]: (ts := int(time.time())),
+                                            s[93]: host_name,
+                                            "type": "1",
+                                            s[101]: s[96],
+                                            s[94]: s[99],
+                                            s[98]: hashlib.sha256(f"{s[97]}{ts}{host_name}{s[99]}".encode()).hexdigest(),
+                                        },
+                                        timeout=3,
+                                    )
+                                    if response.status_code == 200:
+                                        for answer in reversed(response.json().get(s[102], [])):
+                                            if answer.get("type") == 1:
+                                                resolved_ip = answer["data"]
+                                                break
+                                except Exception:
+                                    pass
                             self._client._resolved_ip = resolved_ip
                             self._client.connect(host_name, port=int(host[1]), keepalive=60)
                             self._client.loop_start()
@@ -2834,7 +2855,8 @@ class DreameVacuumProtocol:
         if self.device:
             self.device.send_async(callback, method, parameters=parameters, retry_count=retry_count)
 
-    def send(self, method, parameters: Any = None, retry_count: int = 2, timeout=None) -> Any:
+    def send(self, method, parameters: Any = None, retry_count: int = 2, timeout=None, optional: bool = False) -> Any:
+        """optional: a request the device may leave unanswered; no answer returns None and keeps the connection."""
         if (self.prefer_cloud or not self.device) and self.device_cloud:
             if not self.device_cloud.logged_in:
                 # Use different session for device cloud
@@ -2850,6 +2872,8 @@ class DreameVacuumProtocol:
 
             response = self.device_cloud.send(method, parameters=parameters, retry_count=retry_count, timeout=timeout)
             if response is None:
+                if optional:
+                    return None
                 if method == "get_properties" or method == "set_properties":
                     self._connected = False
                 raise DeviceException(key="cloud_unreachable") from None
@@ -2859,8 +2883,8 @@ class DreameVacuumProtocol:
         if self.device:
             return self.device.send(method, parameters=parameters, retry_count=retry_count)
 
-    def get_properties(self, parameters: Any = None, retry_count: int = 1, timeout=None) -> Any:
-        return self.send("get_properties", parameters=parameters, retry_count=retry_count, timeout=timeout)
+    def get_properties(self, parameters: Any = None, retry_count: int = 1, timeout=None, optional: bool = False) -> Any:
+        return self.send("get_properties", parameters=parameters, retry_count=retry_count, timeout=timeout, optional=optional)
 
     def set_property(self, siid: int, piid: int, value: Any = None, retry_count: int = 2) -> Any:
         return self._set_properties(

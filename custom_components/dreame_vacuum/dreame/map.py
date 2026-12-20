@@ -1261,6 +1261,8 @@ class DreameMapVacuumMapManager:
                             obstacle.file_name,
                         )
                         file = self._protocol.cloud.get_device_file(obstacle.file_name, "obstacle")
+                        if file and file[:3] == b"\xff\xd8\xff":  # a local server sends the photo unencrypted
+                            return file, obstacle
                         if file:
                             key = self.get_aes_key()
                             if not key:

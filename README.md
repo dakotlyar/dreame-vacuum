@@ -1,3 +1,14 @@
+> [!NOTE]
+> This is a fork of [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) that also works with
+> [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha), a server on your own network that stands in for
+> the Dreame cloud. It notices the local server by itself (the Dreame names resolve to a private address) and
+> then trusts the vendor certificate the server presents, connects to its MQTT broker directly, shows the obstacle
+> photos it sends unencrypted, and carries on when the robot leaves the cleaning-progress property unanswered.
+> With the real Dreame cloud it behaves like the original.
+>
+> To install it, add this repository to HACS as a custom integration. Please don't report problems with this fork
+> to the original project.
+
 <center>
 <div align="center">
 
