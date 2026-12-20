@@ -1,13 +1,30 @@
-> [!NOTE]
-> This is a fork of [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) that also works with
-> [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha), a server on your own network that stands in for
-> the Dreame cloud. It notices the local server by itself (the Dreame names resolve to a private address) and
-> then trusts the vendor certificate the server presents, connects to its MQTT broker directly, shows the obstacle
-> photos it sends unencrypted, and carries on when the robot leaves the cleaning-progress property unanswered.
-> With the real Dreame cloud it behaves like the original.
->
-> To install it, add this repository to HACS as a custom integration. Please don't report problems with this fork
-> to the original project.
+## About this fork
+
+This is a fork of [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) for people who run their robot
+through the [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) add-on instead of the Dreame cloud. The add-on
+stands in for the cloud on your own network, and this fork lets the integration talk to it. Please don't report problems
+with the fork to the original project.
+
+**Local mode.** When you add the integration, pick the configuration type **MOVA Local server**. It asks for only two
+things: the **Host** of the machine the add-on runs on (filled in with your Home Assistant machine's address, which is
+usually right) and the **Port** of the add-on's API (13267 unless you changed it). The add-on needs its
+`integration_api` option switched on. After that the integration talks to the add-on and to nothing else: no Dreame
+cloud, and no download from api.tasshack.com. Because that download is how the Dreame Vacuum Card is fetched, the card
+is not available in local mode. If the add-on says "has not seen the robot yet", wait a minute and try again.
+
+**Install.** In HACS, add this repository as a custom repository (type Integration), download it, and restart Home
+Assistant. It needs Home Assistant 2024.11 or newer.
+
+**Switch an existing robot.** If you already set the robot up with the **Dreamehome** configuration type, you can
+point that entry at the add-on without removing it. Open the integration's page in Settings > Devices & services, use
+the three-dot menu on the entry, choose **Reconfigure**, and enter the add-on's host and port. The entity IDs and
+history are kept. If the add-on reports a different robot than the entry, the switch is refused.
+
+**Go back.** Reinstall v2.0.5-local.2 or an earlier release of this fork from HACS (pick the version when you
+redownload). Those releases still use the old entry fields, which local mode leaves in place, so nothing needs to be
+set up again.
+
+**Cloud accounts.** Entries set up with a Dreame, MOVA or other cloud account behave like the original integration.
 
 <center>
 <div align="center">
