@@ -3,7 +3,9 @@
     "abort": {
       "already_configured": "Device is already configured",
       "cannot_connect": "Failed to connect.",
-      "reauth_successful": "Reauthentication is successful"
+      "reauth_successful": "Reauthentication is successful",
+      "reconfigure_successful": "The connection was switched to the MOVA Local server",
+      "unique_id_mismatch": "The MOVA Local server reports a different robot than this entry"
     },
     "error": {
       "cannot_connect": "Failed to connect.",
@@ -17,9 +19,24 @@
       "2fa_send_failed": "Failed to send verification code. Please try again.",
       "2fa_limit_reached": "Daily limit for sending verification codes has been reached. Please try again tomorrow.",
       "2fa_cooldown_active": "Too many consecutive requests. Please wait a few minutes before trying again.",
+      "no_robot_yet": "The MOVA Local server has not seen the robot yet. Wait a minute and try again.",
       "invalid_key": "Invalid key."
     },
     "step": {
+      "mova_local": {
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "description": "Connect to a MOVA Local server on your network: the add-on, running with integration_api on. No account is needed. Enter the address of the machine it runs on and its API port."
+      },
+      "reconfigure": {
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "description": "Switch this robot to a MOVA Local server on your network. The device and its entities stay as they are. Enter the address of the machine the add-on runs on and its API port."
+      },
       "user": {
         "data": {
           "configuration_type": "Configuration Type"
@@ -194,7 +211,8 @@
         "mi": "Xiaomi Home",
         "mova": "MOVAhome",
         "trouver": "TROUVER",
-        "local": "Local Connection"
+        "local": "Local Connection",
+      "mova_local": "MOVA Local server"
       }
     },
     "country": {

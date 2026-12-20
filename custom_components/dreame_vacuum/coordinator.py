@@ -29,6 +29,7 @@ from homeassistant.helpers.entity import generate_entity_id
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from . import frontend
+from .local_server import addon_config_url, is_mova_local, local_server_of
 from .dreame import DeviceException, DreameVacuumDevice, DreameVacuumProperty, VERSION
 from .const import (
     DOMAIN,
@@ -141,6 +142,7 @@ class DreameVacuumDataUpdateCoordinator(DataUpdateCoordinator[DreameVacuumDevice
             # Version check to ensure each user only sees dvc notification once
             if (
                 frontend is not None
+                and not is_mova_local(entry)
                 and not entry.options.get(CONF_DVC_KEY)
                 and (
                     om := re.match(r"v?(\d+)\.(\d+)\.(\d+)([a-zA-Z].*)?", entry.options.get(CONF_VERSION) or "v0.0.0")
@@ -170,10 +172,12 @@ class DreameVacuumDataUpdateCoordinator(DataUpdateCoordinator[DreameVacuumDevice
             entry.data.get(CONF_PASSWORD),
             entry.data.get(CONF_COUNTRY),
             entry.options.get(CONF_PREFER_CLOUD, False),
-            entry.data.get(CONF_ACCOUNT_TYPE, "mi"),
+            "dreame" if is_mova_local(entry) else entry.data.get(CONF_ACCOUNT_TYPE, "mi"),
             entry.data.get(CONF_DID),
             self._auth_key,
+            local_server_of(entry),
         )
+        self.config_url = addon_config_url(hass) if is_mova_local(entry) else None
 
         self._device.listen(self._dust_collection_changed, DreameVacuumProperty.DUST_COLLECTION)
         self._device.listen(self._error_changed, DreameVacuumProperty.ERROR)

@@ -14,7 +14,6 @@ import struct
 import warnings
 import errno
 import gzip
-import ipaddress
 from threading import Thread, Lock
 from time import sleep
 import time, locale
@@ -66,21 +65,9 @@ z0PJitlGIfun4TuQQhVCf5B2aA==
 
 _LOGGER = logging.getLogger(__name__)
 
-_LOCAL_HOSTS: dict[str, bool] = {}
-
-
-def _is_local_host(host: str) -> bool:
-    """True when host resolves only to private addresses: a local server (MOVA Local) answers for the vendor
-    cloud there, with the vendor's own certificate chain and broker."""
-    if not host:
-        return False
-    if host not in _LOCAL_HOSTS:
-        try:
-            addresses = {a[4][0] for a in socket.getaddrinfo(host, None)}
-        except OSError:
-            return False
-        _LOCAL_HOSTS[host] = bool(addresses) and all(ipaddress.ip_address(a).is_private for a in addresses)
-    return _LOCAL_HOSTS[host]
+# MOVA Local server: its relay waits 15 s for the robot, then answers with this message
+LOCAL_RELAY_TIMEOUT = 17
+LOCAL_RELAY_TIMEOUT_MSG = "robot did not answer in time"
 
 
 def _run_callback(callback, response) -> None:
@@ -708,6 +695,7 @@ class DreameVacuumDreameHomeCloudProtocol:
 
     class DreameClient(Client):
         def _create_socket_connection(self):
+            self._userdata._check_host(getattr(self, "_resolved_ip", None) or self._host)
             return DreameVacuumDreameHomeCloudProtocol.DreameTLSSocket(
                 getattr(self, "_resolved_ip", None) or self._host,
                 int(self._port),
@@ -800,7 +788,10 @@ class DreameVacuumDreameHomeCloudProtocol:
                     sock = None
                 fresh = sock is None
                 if fresh:
-                    sock = self.DreameTLSSocket(host, port, host, timeout, s, private_ca=_is_local_host(host)).connect()
+                    self._check_host(host)
+                    sock = self.DreameTLSSocket(
+                        host, port, host, timeout, s, private_ca=self._trust_private_ca(host)
+                    ).connect()
                     sock.keep_alive = 8
                     sock.last_used = time.monotonic()
                     self._conns[key] = sock
@@ -937,6 +928,44 @@ class DreameVacuumDreameHomeCloudProtocol:
             retry_count,
             timeout,
         )
+
+    # Fork hooks: upstream behaviour here; the MOVA Local server subclass (local_server.py) overrides them
+    local_server = False
+    last_failure = None  # "msg" of the last failed sendCommand answer
+
+    def _check_host(self, host: str) -> None:
+        """Called before any socket is opened; raise to refuse the host."""
+
+    def _trust_private_ca(self, host: str) -> bool:
+        """True when the vendor root certificate is the trust anchor for this host."""
+        return False
+
+    def _broker_address(self, bind_domain_host: str):
+        """(broker host name, resolved ip or None) for the MQTT connection."""
+        host_name = f"{self._strings[91]}{self._region or self._country}{self._strings[0]}"
+        resolved_ip = None
+        s = self._strings
+        try:
+            response = requests.get(
+                f"https://{s[92]}{s[95]}",
+                params={
+                    s[100]: (ts := int(time.time())),
+                    s[93]: host_name,
+                    "type": "1",
+                    s[101]: s[96],
+                    s[94]: s[99],
+                    s[98]: hashlib.sha256(f"{s[97]}{ts}{host_name}{s[99]}".encode()).hexdigest(),
+                },
+                timeout=3,
+            )
+            if response.status_code == 200:
+                for answer in reversed(response.json().get(s[102], [])):
+                    if answer.get("type") == 1:
+                        resolved_ip = answer["data"]
+                        break
+        except Exception:
+            pass
+        return host_name, resolved_ip
 
     def get_api_url(self) -> str:
         return f"https://{self._country}{self._strings[0]}:{self._strings[1]}"
@@ -1193,33 +1222,7 @@ class DreameVacuumDreameHomeCloudProtocol:
                             self._set_client_key()
                             self._client.connect_timeout = 10
                             self._client.disable_logger()
-                            # A local server (MOVA Local) is reached at the broker the device record names;
-                            # the vendor cloud is reached through its own resolver.
-                            local_server = _is_local_host(host[0])
-                            host_name = host[0] if local_server else f"{self._strings[91]}{self._region or self._country}{self._strings[0]}"
-                            resolved_ip = None
-                            if not local_server:
-                                s = self._strings
-                                try:
-                                    response = requests.get(
-                                        f"https://{s[92]}{s[95]}",
-                                        params={
-                                            s[100]: (ts := int(time.time())),
-                                            s[93]: host_name,
-                                            "type": "1",
-                                            s[101]: s[96],
-                                            s[94]: s[99],
-                                            s[98]: hashlib.sha256(f"{s[97]}{ts}{host_name}{s[99]}".encode()).hexdigest(),
-                                        },
-                                        timeout=3,
-                                    )
-                                    if response.status_code == 200:
-                                        for answer in reversed(response.json().get(s[102], [])):
-                                            if answer.get("type") == 1:
-                                                resolved_ip = answer["data"]
-                                                break
-                                except Exception:
-                                    pass
+                            host_name, resolved_ip = self._broker_address(host[0])
                             self._client._resolved_ip = resolved_ip
                             self._client.connect(host_name, port=int(host[1]), keepalive=60)
                             self._client.loop_start()
@@ -1462,6 +1465,11 @@ class DreameVacuumDreameHomeCloudProtocol:
         if self._host and len(self._host):
             host = f"-{self._host.split('.')[0]}"
 
+        if self.local_server:
+            # The server answers a silent robot after its own 15 s relay budget; wait for that answer
+            timeout = LOCAL_RELAY_TIMEOUT
+            retry_count = 0 if method == "get_properties" else min(retry_count, 1)
+        self.last_failure = None
         self._id = self._id + 1  # random.randint(0, int(self._strings[81]) - 1) + int(self._strings[82])
         api_response = self._api_call(
             f"{self._strings[32]}{host}/{self._strings[22]}/{self._strings[33]}",
@@ -1488,7 +1496,11 @@ class DreameVacuumDreameHomeCloudProtocol:
                 ## Success is true but no data, retry once
                 if api_response.get("success") is True and retry_count > 0:
                     return self.send(method, parameters, 0)
-                _LOGGER.warning("Failed to execute api call: %s", api_response)
+                self.last_failure = api_response.get("msg")
+                if self.last_failure == LOCAL_RELAY_TIMEOUT_MSG:
+                    _LOGGER.debug("Failed to execute api call: %s", api_response)
+                else:
+                    _LOGGER.warning("Failed to execute api call: %s", api_response)
             return None
         return api_response["data"]["result"]
 
@@ -2759,11 +2771,23 @@ class DreameVacuumProtocol:
         account_type: str = "mi",
         device_id: str = None,
         auth_key: str = None,
+        local_server: tuple[str, int] = None,
     ) -> None:
         self.prefer_cloud = prefer_cloud
         self._connected = False
         self._mac = None
         self._account_type = account_type
+
+        if local_server:
+            # MOVA Local server: no miio device, no Xiaomi or vendor cloud object is ever built
+            from .local_server import DreameVacuumLocalServerProtocol
+
+            self._account_type = "dreame"
+            self.prefer_cloud = True
+            self.device = None
+            self.cloud = DreameVacuumLocalServerProtocol(local_server[0], local_server[1], device_id)
+            self.device_cloud = self.cloud
+            return
 
         if ip and token:
             self.device = DreameVacuumDeviceProtocol(ip, token)
@@ -2975,6 +2999,14 @@ class DreameVacuumProtocol:
             return self.device.connected
 
         return False
+
+    @property
+    def local_server(self) -> bool:
+        return bool(getattr(self.device_cloud, "local_server", False))
+
+    @property
+    def last_failure(self) -> str | None:
+        return getattr(self.device_cloud, "last_failure", None)
 
     @property
     def dreame_cloud(self) -> bool:

@@ -12,7 +12,8 @@
   ],
   "config_flow": true,
   "dependencies": [
-    "http"
+    "http",
+    "network"
   ],
   "documentation": "https://dreame-vacuum.tasshack.com/configuration",
   "iot_class": "cloud_polling",
@@ -24,5 +25,5 @@
     "mini-racer",
     "paho-mqtt"
   ],
-  "version": "v2.0.5"
+  "version": "v2.0.5-local.3"
 }

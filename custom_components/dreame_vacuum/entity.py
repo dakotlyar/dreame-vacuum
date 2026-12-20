@@ -263,6 +263,7 @@ class DreameVacuumEntity(CoordinatorEntity[DreameVacuumDataUpdateCoordinator]):
                 model=self.device.info.model,
                 sw_version=self.device.info.firmware_version,
                 hw_version=self.device.info.hardware_version,
+                configuration_url=self.coordinator.config_url,
             )
 
     @property

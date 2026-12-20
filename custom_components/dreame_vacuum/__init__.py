@@ -10,6 +10,7 @@ import logging
 import warnings
 from importlib import import_module
 from .const import DOMAIN
+from .local_server import is_mova_local
 
 ## Dynamically load frontend.py so that it can be easily stripped
 try:
@@ -51,7 +52,8 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the Dreame Vacuum integration."""
-    if frontend is not None and hass.config_entries.async_entries(DOMAIN):
+    # The card bundle and licence come from outside; a MOVA Local server entry makes no outside calls
+    if frontend is not None and any(not is_mova_local(entry) for entry in hass.config_entries.async_entries(DOMAIN)):
         await frontend.setup(hass)
     return True
 

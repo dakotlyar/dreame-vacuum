@@ -13,6 +13,7 @@ from homeassistant.const import (
     CONF_HOST,
     CONF_TOKEN,
     CONF_PASSWORD,
+    CONF_PORT,
     CONF_USERNAME,
 )
 from homeassistant.core import callback
@@ -47,6 +48,14 @@ from .const import (
     MAP_OBJECTS,
     NOTIFICATION,
 )
+from .local_server import (
+    ACCOUNT_TYPE_MOVA_LOCAL,
+    CONF_LOCAL_SERVER_HOST,
+    CONF_LOCAL_SERVER_PORT,
+    DEFAULT_PORT,
+    async_default_host,
+    is_mova_local,
+)
 
 COLOR_SCHEME_KEYS = {name.lower().replace(" ", "_"): name for name in MAP_COLOR_SCHEME_LIST}
 ICON_SET_KEYS = {name.lower().replace(" ", "_"): name for name in MAP_ICON_SET_LIST}
@@ -71,6 +80,7 @@ ACCOUNT_TYPES = [
     ACCOUNT_TYPE_MOVA,
     ACCOUNT_TYPE_TROUVER,
     ACCOUNT_TYPE_LOCAL,
+    ACCOUNT_TYPE_MOVA_LOCAL,
 ]
 
 
@@ -84,7 +94,9 @@ class DreameVacuumOptionsFlowHandler(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         """Manage Dreame Vacuum options."""
         errors = {}
-        dvc = frontend is not None or bool(self._config_entry.options.get(CONF_DVC_KEY))
+        dvc = not is_mova_local(self._config_entry) and (
+            frontend is not None or bool(self._config_entry.options.get(CONF_DVC_KEY))
+        )
         if user_input is not None:
             if dvc:
                 key = (user_input.get(CONF_DVC_KEY) or "").strip().lower()
@@ -127,7 +139,7 @@ class DreameVacuumOptionsFlowHandler(OptionsFlow):
                     ): str,
                 }
             )
-        if self._config_entry.data[CONF_USERNAME]:
+        if self._config_entry.data.get(CONF_USERNAME) or is_mova_local(self._config_entry):
             data_schema = data_schema.extend(
                 {
                     vol.Required(
@@ -197,6 +209,7 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
         self.devices: dict[str, Any] = None
         self.unsupported_devices: dict[str, Any] = None
         self.reauth: bool = False
+        self.local_server: tuple[str, int] | None = None  # MOVA Local server host and port
 
     @staticmethod
     @callback
@@ -268,6 +281,7 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
                     self.account_type != ACCOUNT_TYPE_DREAME
                     and self.account_type != ACCOUNT_TYPE_MOVA
                     and self.account_type != ACCOUNT_TYPE_TROUVER
+                    and self.account_type != ACCOUNT_TYPE_MOVA_LOCAL
                 ):
                     if self.protocol is not None:
                         self.protocol.disconnect()
@@ -373,6 +387,8 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
             return await self.async_step_mova(error=error)
         if self.account_type == ACCOUNT_TYPE_TROUVER:
             return await self.async_step_trouver(error=error)
+        if self.account_type == ACCOUNT_TYPE_MOVA_LOCAL:
+            return await self.async_step_mova_local(error=error)
         return await self.async_step_local(error=error)
 
     async def async_step_mi(
@@ -586,6 +602,87 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
 
         return await self.async_step_dreame(user_input, errors, error)
 
+    async def _async_login_local_server(self, host: str, port: int) -> str | None:
+        """Log in to the MOVA Local server (the add-on). Returns an error key, None on success."""
+        if self.protocol is not None:
+            self.protocol.disconnect()
+        self.protocol = DreameVacuumProtocol(local_server=(host, port))
+        await self.hass.async_add_executor_job(self.protocol.cloud.login)
+        if self.protocol.cloud.logged_in:
+            return None
+        return "no_robot_yet" if self.protocol.cloud.last_status == 503 else "cannot_connect"
+
+    async def _async_local_server_form(
+        self, step_id: str, user_input: dict[str, Any] | None, errors: dict[str, str], host: str | None, port: int
+    ) -> FlowResult:
+        if user_input is not None:
+            host, port = user_input[CONF_HOST], user_input[CONF_PORT]
+        return self.async_show_form(
+            step_id=step_id,
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_HOST, default=host or await async_default_host(self.hass)): str,
+                    vol.Required(CONF_PORT, default=port): int,
+                }
+            ),
+            description_placeholders={"devices": ""},
+            errors=errors,
+        )
+
+    async def async_step_mova_local(
+        self, user_input: dict[str, Any] | None = None, error: str | None = None
+    ) -> FlowResult:
+        """Connect to a MOVA Local server (the add-on) on the local network."""
+        errors = {"base": error} if error else {}
+        if user_input is not None:
+            self.local_server = (user_input[CONF_HOST].strip(), user_input[CONF_PORT])
+            if error := await self._async_login_local_server(*self.local_server):
+                errors["base"] = error
+            else:
+                return await self.async_step_devices()
+        return await self._async_local_server_form(
+            "mova_local", user_input, errors, self.local_server[0] if self.local_server else None, DEFAULT_PORT
+        )
+
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+        """Switch an existing entry to a MOVA Local server; the device, its entities and history stay."""
+        entry = self._get_reconfigure_entry()
+        errors = {}
+        if user_input is not None:
+            host, port = user_input[CONF_HOST].strip(), user_input[CONF_PORT]
+            if error := await self._async_login_local_server(host, port):
+                errors["base"] = error
+            else:
+                self.load_devices()
+                devices, _ = await self.hass.async_add_executor_job(
+                    self.protocol.cloud.get_supported_devices,
+                    self.models,
+                    None,
+                    entry.data.get(CONF_MAC),
+                    entry.data.get(CONF_DID),
+                )
+                if not devices:
+                    errors["base"] = "no_devices"
+                else:
+                    await self.async_set_unique_id(format_mac(devices[0]["mac"]))
+                    self._abort_if_unique_id_mismatch()
+                    return self.async_update_reload_and_abort(
+                        entry,
+                        data_updates={
+                            CONF_ACCOUNT_TYPE: ACCOUNT_TYPE_MOVA_LOCAL,
+                            CONF_LOCAL_SERVER_HOST: host,
+                            CONF_LOCAL_SERVER_PORT: port,
+                            CONF_DID: devices[0]["did"],
+                        },
+                    )
+        return await self._async_local_server_form(
+            "reconfigure",
+            user_input,
+            errors,
+            entry.data.get(CONF_LOCAL_SERVER_HOST),
+            entry.data.get(CONF_LOCAL_SERVER_PORT, DEFAULT_PORT),
+        )
+
     async def async_step_devices(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         """Handle Dreame Vacuum devices found."""
 
@@ -647,7 +744,7 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
                 CONF_PREFER_CLOUD: self.prefer_cloud,
             }
 
-            if frontend is None:
+            if frontend is None or self.account_type == ACCOUNT_TYPE_MOVA_LOCAL:
                 return await self.async_step_dvc({})
             return await self.async_step_dvc()
 
@@ -707,22 +804,24 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
 
             self.options = self.options | {CONF_DVC_KEY: key, CONF_VERSION: VERSION}
 
-            return self.async_create_entry(
-                title=self.name,
-                data={
-                    CONF_NAME: self.name,
-                    CONF_HOST: self.host,
-                    CONF_TOKEN: self.token,
-                    CONF_USERNAME: self.username,
-                    CONF_PASSWORD: self.password,
-                    CONF_COUNTRY: self.country,
-                    CONF_MAC: self.mac,
-                    CONF_DID: self.device_id,
-                    CONF_AUTH_KEY: self.protocol.cloud.auth_key if self.protocol and self.protocol.cloud else None,
-                    CONF_ACCOUNT_TYPE: self.account_type,
-                },
-                options=self.options,
-            )
+            data = {
+                CONF_NAME: self.name,
+                CONF_HOST: self.host,
+                CONF_TOKEN: self.token,
+                CONF_USERNAME: self.username,
+                CONF_PASSWORD: self.password,
+                CONF_COUNTRY: self.country,
+                CONF_MAC: self.mac,
+                CONF_DID: self.device_id,
+                CONF_AUTH_KEY: self.protocol.cloud.auth_key if self.protocol and self.protocol.cloud else None,
+                CONF_ACCOUNT_TYPE: self.account_type,
+            }
+            if self.account_type == ACCOUNT_TYPE_MOVA_LOCAL:
+                # No account: nothing to store but where the server is
+                for key in (CONF_USERNAME, CONF_PASSWORD, CONF_COUNTRY, CONF_AUTH_KEY):
+                    del data[key]
+                data[CONF_LOCAL_SERVER_HOST], data[CONF_LOCAL_SERVER_PORT] = self.local_server
+            return self.async_create_entry(title=self.name, data=data, options=self.options)
 
         from .const import DVC
 
@@ -754,6 +853,7 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
             self.account_type == ACCOUNT_TYPE_DREAME
             or self.account_type == ACCOUNT_TYPE_MOVA
             or self.account_type == ACCOUNT_TYPE_TROUVER
+            or self.account_type == ACCOUNT_TYPE_MOVA_LOCAL
         ):
             if self.token is None:
                 self.token = " "

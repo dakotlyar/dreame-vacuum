@@ -320,6 +320,7 @@ from .exceptions import (
     UnavailableException,
 )
 from .protocol import DreameVacuumProtocol
+from .local_server import SilentProperties
 from .map import DreameMapVacuumMapManager, DreameVacuumMapDecoder
 
 _LOGGER = logging.getLogger(__name__)
@@ -344,6 +345,7 @@ class DreameVacuumDevice:
         account_type: str = "mi",
         device_id: str = None,
         auth_key: str = None,
+        local_server: tuple[str, int] = None,
     ) -> None:
         # Used for easy filtering the device from cloud device list and generating unique ids
         self.info = None
@@ -523,7 +525,16 @@ class DreameVacuumDevice:
             account_type,
             device_id,
             auth_key,
+            local_server,
         )
+        # Properties the robot does not answer; only tracked with a MOVA Local server
+        self._silent: SilentProperties = None
+        if self._protocol.local_server:
+            # 4.66 (cleaning progress info) is the known quirk; start with it so a restart does not relearn it
+            cleaning_progress = DreameVacuumProperty.CLEANING_PROGRESS_INFO
+            self._silent = SilentProperties(
+                self._protocol, [{"did": str(cleaning_progress.value), **self.property_mapping[cleaning_progress]}]
+            )
         if self._protocol.cloud:
             self._map_manager = DreameMapVacuumMapManager(self._protocol)
             self._map_manager.set_capability(self.capability)
@@ -569,6 +580,8 @@ class DreameVacuumDevice:
                     prop = DID(param["siid"], param["piid"])
                     if prop is not None:
                         if prop in self._default_properties:
+                            if self._silent:
+                                self._silent.clear((param["siid"], param["piid"]))
                             param["did"] = str(prop.value)
                             param["code"] = 0
                             properties.append(param)
@@ -905,30 +918,36 @@ class DreameVacuumDevice:
 
         request_time = time.monotonic()
         results = []
+        if self._silent:
+            self._silent.begin()
         for batch in batches:
-            result = self._protocol.get_properties(batch, timeout=(10 if len(batches) > 1 else None))
+            if self._silent:
+                result = self._silent.read(batch)
+            else:
+                result = self._protocol.get_properties(batch, timeout=(10 if len(batches) > 1 else None))
             if result is None:
                 raise DeviceException(key="device_unavailable") from None
             results.extend(result)
+
+        if self._silent:
+            for item in self._silent.due():
+                results.extend(self._silent.read([item]) or [])
 
         if DreameVacuumProperty.CLEANING_PROGRESS_INFO in properties and (
             not self._ready or DreameVacuumProperty.CLEANING_PROGRESS_INFO.value in self.data
         ):
             # Some firmware never answers this property; the device is still reachable then
-            result = self._protocol.get_properties(
-                [
-                    {
-                        "did": str(DreameVacuumProperty.CLEANING_PROGRESS_INFO.value),
-                        **self.property_mapping[DreameVacuumProperty.CLEANING_PROGRESS_INFO],
-                    }
-                ],
-                retry_count=0,
-                timeout=10,
-                optional=True,
-            )
-            if result is None:
-                _LOGGER.info("Cleaning progress info not answered, skipped")
+            item = {
+                "did": str(DreameVacuumProperty.CLEANING_PROGRESS_INFO.value),
+                **self.property_mapping[DreameVacuumProperty.CLEANING_PROGRESS_INFO],
+            }
+            if self._silent:
+                result = self._silent.filter([item])[0] and self._silent.read([item], timeout=10)
             else:
+                result = self._protocol.get_properties([item], retry_count=0, timeout=10, optional=True)
+            if result is None:
+                _LOGGER.debug("Cleaning progress info not answered, skipped")
+            elif result:
                 results.extend(result)
 
         if self._push_time:
