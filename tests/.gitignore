@@ -1,2 +1,3 @@
 # raw map frames, map files and photos recorded from a real robot: never commit
 /local/
+__pycache__/

@@ -11,12 +11,12 @@
   "model": "dreame.vacuum.r9493h",
   "filename": "ali_dreame//-1000000001/0",
   "region": "us",
-  "timestamp": 1797801370469
+  "timestamp": 1795908494469
  },
  "response": {
   "code": 0,
   "success": true,
   "msg": null,
-  "data": "https://192.0.2.10:13267/files/ali_dreame//-1000000001/0?Expires=1797804970&obj=ali_dreame//-1000000001/0"
+  "data": "https://192.0.2.10:13267/files/ali_dreame//-1000000001/0?Expires=1795912094&obj=ali_dreame//-1000000001/0"
  }
 }

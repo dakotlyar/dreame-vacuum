@@ -1,0 +1,31 @@
+camera.py | aiohttp | aiohttp | x1
+config_flow.py | url | https://dvc.tasshack.com | x1
+config_flow.py | url | https://dvc.tasshack.com/get-dvc#get | x1
+coordinator.py | url | https://dreame-vacuum-card.tasshack.com/getting-started/installation-and-usage#adding-the-card-to-your-dashboard | x1
+dreame/local_server.py | url | https://{host}:{self.server_port} | x1
+dreame/map.py | url | https://github.com/Tasshack/dreame-vacuum/issues/new?assignees=Tasshack&labels=bug&template=bug_report.md&title=Map%20data%20decryption%20failed | x1
+dreame/protocol.py | mqtt | mqtt | x1
+dreame/protocol.py | requests | requests | x4
+dreame/protocol.py | socket | socket | x2
+dreame/protocol.py | url | https://[a-zA-Z0-9 | x1
+dreame/protocol.py | url | https://account.xiaomi.com/ | x1
+dreame/protocol.py | url | https://account.xiaomi.com/identity/auth/send{key}Ticket | x1
+dreame/protocol.py | url | https://account.xiaomi.com/identity/auth/verify{'Phone | x1
+dreame/protocol.py | url | https://account.xiaomi.com/identity/auth/verify{key} | x1
+dreame/protocol.py | url | https://account.xiaomi.com/identity/list | x2
+dreame/protocol.py | url | https://account.xiaomi.com/identity/result/check | x1
+dreame/protocol.py | url | https://account.xiaomi.com/pass/serviceLogin?sid=xiaomiio&_json=true | x1
+dreame/protocol.py | url | https://account.xiaomi.com/pass/serviceLoginAuth2 | x1
+dreame/protocol.py | url | https://account.xiaomi.com{url} | x1
+dreame/protocol.py | url | https://account.xiaomi.com{verification_url} | x1
+dreame/protocol.py | url | https://sts.api.io.mi.com/sts | x1
+dreame/protocol.py | url | https://{ | x1
+dreame/protocol.py | url | https://{s[92]}{s[95]} | x1
+dreame/protocol.py | url | https://{self._country}{self._strings[0]}:{self._strings[1]} | x1
+frontend.py | aiohttp | aiohttp | x3
+frontend.py | url | https://api.tasshack.com/get?v={Vn}&hv={Hz} | x1
+DREAME_STRINGS[0] | .iot.dreame.tech
+DREAME_STRINGS[50] | .iot.mova-tech.com
+DREAME_STRINGS[52] | .iot.trouver-tech.com
+manifest requirements | mini-racer, numpy, paho-mqtt, pycryptodome, python-miio
+manifest dependencies | http, network
