@@ -1,0 +1,40 @@
+{
+ "phase": "first_refresh",
+ "t": 0.01,
+ "dt": 0.0,
+ "name": "listV2",
+ "method": "POST",
+ "path": "/dreame-user-iot/iotuserbind/device/listV2",
+ "status": 200,
+ "request": "<login form omitted>",
+ "response": {
+  "code": 0,
+  "success": true,
+  "msg": null,
+  "data": {
+   "page": {
+    "records": [
+     {
+      "did": -1000000001,
+      "model": "dreame.vacuum.r9493h",
+      "subModel": "dreame.vacuum.r9493h",
+      "masterUid": "",
+      "bindDomain": "192.0.2.10:19973",
+      "property": "{\"iotId\":\"-1000000001-local\"}",
+      "mac": "AA:BB:CC:00:00:01",
+      "ver": "4.3.9_3684",
+      "name": "Test Robot",
+      "customName": "Test Robot",
+      "deviceInfo": {
+       "model": "dreame.vacuum.r9493h",
+       "displayName": "Test Robot"
+      }
+     }
+    ],
+    "total": 1,
+    "size": 20,
+    "current": 1
+   }
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "phase": "first_refresh",
+ "t": 0.02,
+ "dt": 0.01,
+ "name": "devOTCInfo",
+ "method": "POST",
+ "path": "/dreame-user-iot/iotstatus/devOTCInfo",
+ "status": 200,
+ "request": {
+  "did": -1000000001,
+  "timestamp": 1797801355869
+ },
+ "response": {
+  "code": 0,
+  "success": true,
+  "msg": null,
+  "data": {
+   "otcInfo": {
+    "params": {
+     "model": "dreame.vacuum.r9493h",
+     "fw_ver": "4.3.9_3684",
+     "hw_ver": "Linux",
+     "ap": {
+      "siid": "FakeWiFi",
+      "bssid": "AA:BB:CC:00:00:01",
+      "rssi": -45
+     },
+     "netif": {
+      "localIp": "192.0.2.50",
+      "mask": "255.255.255.0",
+      "gw": "192.0.2.50"
+     }
+    }
+   }
+  }
+ }
+}

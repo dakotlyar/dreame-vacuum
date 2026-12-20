@@ -1,0 +1,107 @@
+{
+ "phase": "first_refresh",
+ "t": 14.82,
+ "dt": 0.65,
+ "name": "history",
+ "method": "POST",
+ "path": "/dreame-user-iot/iotstatus/history",
+ "status": 200,
+ "request": {
+  "uid": "",
+  "did": "-1000000001",
+  "from": 1795702151,
+  "limit": 50,
+  "siid": "4",
+  "region": "us",
+  "type": 3,
+  "eiid": "1",
+  "timestamp": 1797801370666
+ },
+ "response": {
+  "code": 0,
+  "success": true,
+  "msg": null,
+  "data": {
+   "list": [
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797797852,
+     "value": "[{\"piid\":1,\"value\":2},{\"piid\":2,\"value\":133},{\"piid\":3,\"value\":93},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797786125},{\"piid\":9,\"value\":\"ali_dreame/2026/12/20//-1000000001_201729.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":133,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":1,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797797845,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797649437,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":42},{\"piid\":3,\"value\":30},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797645373},{\"piid\":9,\"value\":\"ali_dreame/2026/12/19//-1000000001_030354.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":42,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":1,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797649430,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797627442,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":13},{\"piid\":3,\"value\":13},{\"piid\":6,\"value\":0},{\"piid\":13,\"value\":0},{\"piid\":8,\"value\":1797616681},{\"piid\":9,\"value\":\"ali_dreame/2026/12/18//-1000000001_205719.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":13,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":1,\\\"area_clean_detail\\\":\\\"[]\\\",\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":1,\\\"multime\\\":1797627434,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797601890,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":42},{\"piid\":3,\"value\":30},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797597649},{\"piid\":9,\"value\":\"ali_dreame/2026/12/18//-1000000001_135127.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":42,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":0,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797601884,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797522228,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":19},{\"piid\":3,\"value\":12},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797520965},{\"piid\":9,\"value\":\"ali_dreame/2026/12/17//-1000000001_154345.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":19,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":0,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797522222,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797514812,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":42},{\"piid\":3,\"value\":31},{\"piid\":6,\"value\":0},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797511551},{\"piid\":9,\"value\":\"ali_dreame/2026/12/17//-1000000001_134009.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":42,\\\"customeClean\\\":0,\\\"mooClean\\\":2,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":0,\\\"cmc\\\":1,\\\"ctyo\\\":2,\\\"multime\\\":1797514806,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797475007,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":15},{\"piid\":3,\"value\":12},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797473994},{\"piid\":9,\"value\":\"ali_dreame/2026/12/17//-1000000001_023644.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":15,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":0,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797474999,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797468585,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":35},{\"piid\":3,\"value\":29},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797465177},{\"piid\":9,\"value\":\"ali_dreame/2026/12/17//-1000000001_004942.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":35,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":1,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797468578,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797432867,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":44},{\"piid\":3,\"value\":31},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797428778},{\"piid\":9,\"value\":\"ali_dreame/2026/12/16//-1000000001_145424.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":44,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":0,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797432861,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797272498,
+     "value": "[{\"piid\":1,\"value\":19},{\"piid\":2,\"value\":4},{\"piid\":3,\"value\":3},{\"piid\":6,\"value\":0},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797272000},{\"piid\":9,\"value\":\"ali_dreame/2026/12/14//-1000000001_182135.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":4,\\\"customeClean\\\":0,\\\"mooClean\\\":2,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":1,\\\"cmc\\\":1,\\\"ctyo\\\":2,\\\"multime\\\":1797272491,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797269228,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":23},{\"piid\":3,\"value\":16},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797267497},{\"piid\":9,\"value\":\"ali_dreame/2026/12/14//-1000000001_172705.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":23,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":0,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797269221,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797267028,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":113},{\"piid\":3,\"value\":75},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":1},{\"piid\":8,\"value\":1797257816},{\"piid\":9,\"value\":\"ali_dreame/2026/12/14//-1000000001_165025.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":113,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":1,\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":3,\\\"multime\\\":1797267021,\\\"quickt\\\":0}\"}]"
+    },
+    {
+     "siid": 4,
+     "eiid": 1,
+     "time": 1797219490,
+     "value": "[{\"piid\":1,\"value\":18},{\"piid\":2,\"value\":0},{\"piid\":3,\"value\":0},{\"piid\":6,\"value\":1},{\"piid\":13,\"value\":0},{\"piid\":8,\"value\":1797219338},{\"piid\":9,\"value\":\"ali_dreame/2026/12/14//-1000000001_033807.3684.bin\"},{\"piid\":10,\"value\":\"{\\\"bm\\\":0,\\\"cleaningTime\\\":0,\\\"customeClean\\\":0,\\\"mooClean\\\":0,\\\"MaintenanceTaskType\\\":0,\\\"pet\\\":0,\\\"area_clean_detail\\\":\\\"[]\\\",\\\"cmc\\\":2,\\\"ismultiple\\\":0,\\\"ctyo\\\":1,\\\"multime\\\":1797219482,\\\"quickt\\\":0}\"}]"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "phase": "first_refresh",
+ "t": 14.62,
+ "dt": 0.01,
+ "name": "interim_url",
+ "method": "POST",
+ "path": "/dreame-user-iot/iotfile/getDownloadUrl",
+ "status": 200,
+ "request": {
+  "did": "-1000000001",
+  "model": "dreame.vacuum.r9493h",
+  "filename": "ali_dreame//-1000000001/0",
+  "region": "us",
+  "timestamp": 1797801370469
+ },
+ "response": {
+  "code": 0,
+  "success": true,
+  "msg": null,
+  "data": "https://192.0.2.10:13267/files/ali_dreame//-1000000001/0?Expires=1797804970&obj=ali_dreame//-1000000001/0"
+ }
+}

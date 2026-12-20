@@ -1,0 +1,46 @@
+{
+ "robot_not_seen_yet": {
+  "status": 503,
+  "headers": {
+   "Retry-After": "30"
+  },
+  "body": {
+   "code": -1,
+   "success": false,
+   "msg": "robot not seen yet"
+  },
+  "applies_to": "every route, login included, until the add-on has seen the robot"
+ },
+ "robot_offline": {
+  "status": 200,
+  "body": {
+   "code": -1,
+   "success": false,
+   "msg": "robot offline"
+  },
+  "applies_to": "sendCommand relay"
+ },
+ "robot_did_not_answer": {
+  "status": 200,
+  "body": {
+   "code": -1,
+   "success": false,
+   "msg": "robot did not answer in time"
+  },
+  "after_s": 15,
+  "applies_to": "sendCommand relay; recorded live once, see exchanges.jsonl phase silent_4_66"
+ },
+ "robot_error": {
+  "status": 200,
+  "body": {
+   "code": -1,
+   "success": false,
+   "msg": "robot returned an error"
+  },
+  "applies_to": "sendCommand relay"
+ },
+ "connection_refused": {
+  "error": "ConnectionRefusedError",
+  "applies_to": "add-on stopped"
+ }
+}
