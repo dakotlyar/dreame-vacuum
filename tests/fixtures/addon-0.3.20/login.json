@@ -1,0 +1,22 @@
+{
+ "phase": "first_refresh",
+ "t": 0.0,
+ "dt": 0.01,
+ "name": "login",
+ "method": "POST",
+ "path": "/dreame-auth/oauth/token",
+ "status": 200,
+ "request": "<login form omitted>",
+ "response": {
+  "access_token": "faketoken0000000000000000000001",
+  "refresh_token": "faketoken0000000000000000000001",
+  "expires_in": 86400,
+  "token_type": "bearer",
+  "scope": "all",
+  "uid": "FAKEUID0001",
+  "region": "us",
+  "country": "us",
+  "lang": "en",
+  "tenant_id": "000000"
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "phase": "first_refresh",
+ "t": 15.61,
+ "dt": 0.02,
+ "name": "kv_get",
+ "method": "POST",
+ "path": "/dreame-user-iot/iotuserdata/getDeviceData",
+ "status": 200,
+ "request": {
+  "did": -1000000001,
+  "model": [
+   "prop.s_ai_config"
+  ],
+  "timestamp": 1797801371462
+ },
+ "response": {
+  "code": 0,
+  "success": true,
+  "msg": null,
+  "data": {
+   "prop.s_ai_config": "{\"privacyAuthed\":true}"
+  }
+ }
+}
