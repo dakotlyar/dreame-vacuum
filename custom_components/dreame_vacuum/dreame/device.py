@@ -900,6 +900,9 @@ class DreameVacuumDevice:
         if not property_list and not bulk_list and DreameVacuumProperty.CLEANING_PROGRESS_INFO not in properties:
             return False
 
+        if self._silent:
+            property_list, bulk_list = self._silent.filter(property_list, bulk_list)
+
         local = self._protocol.device is not None and not (self._protocol.prefer_cloud and self._protocol.device_cloud)
         max_properties = 15
         max_bulk_properties = 10

@@ -98,9 +98,12 @@ class SilentProperties:
     def read(self, batch: list[dict], timeout=None):
         """get_properties for the batch; None when the device itself is not answering."""
         result = self._get(batch, timeout)
-        if result is not None or self._protocol.last_failure != LOCAL_RELAY_TIMEOUT_MSG:
-            return result
-        return self._bisect(batch)
+        if result is None and self._protocol.last_failure == LOCAL_RELAY_TIMEOUT_MSG:
+            result = self._bisect(batch)
+        if result is None:
+            # optional reads leave this alone; the device is really not answering, so poll as disconnected
+            self._protocol._connected = False
+        return result
 
     def _get(self, batch, timeout=None):
         result = self._protocol.get_properties(batch, timeout=timeout, optional=True)
@@ -132,6 +135,8 @@ class SilentProperties:
                 return None  # transport trouble, 503, robot offline: not a property problem
             else:
                 failed.append(half)
+        if failed and not self.answered:
+            return None  # nothing answered at all: the robot is silent, stop asking
         for half in failed:  # after the other half: it may have proven the robot is alive
             result = self._bisect(half)
             if result is None:

@@ -342,6 +342,8 @@ class DreameVacuumFlowHandler(ConfigFlow, domain=DOMAIN):
 
             if self.username and self.password:
                 return await self.async_step_login(error=error)
+            if self.account_type == ACCOUNT_TYPE_MOVA_LOCAL:
+                return await self.async_step_mova_local(error=error)
         else:
             error = "wrong_token"
         return await self.async_step_local(error=error)

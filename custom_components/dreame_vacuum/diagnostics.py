@@ -37,6 +37,8 @@ EXCLUDED_KEYS = [
     "did",
     "dvc_key",
     "host",
+    "local_server_host",
+    "local_server_port",
     "last_updated_time",
     "mac",
     "object_name",

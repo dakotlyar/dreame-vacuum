@@ -15,7 +15,7 @@
       "wrong_captcha": "Wrong captcha.",
       "credentials_incomplete": "Credentials incomplete, please fill in username, password and country.",
       "login_error": "Could not login, check the credentials.",
-      "no_devices": "No supported devices found in this account on selected country.{devices}",
+      "no_devices": "No supported devices found.{devices}",
       "2fa_send_failed": "Failed to send verification code. Please try again.",
       "2fa_limit_reached": "Daily limit for sending verification codes has been reached. Please try again tomorrow.",
       "2fa_cooldown_active": "Too many consecutive requests. Please wait a few minutes before trying again.",
@@ -212,7 +212,7 @@
         "mova": "MOVAhome",
         "trouver": "TROUVER",
         "local": "Local Connection",
-      "mova_local": "MOVA Local server"
+        "mova_local": "MOVA Local server"
       }
     },
     "country": {

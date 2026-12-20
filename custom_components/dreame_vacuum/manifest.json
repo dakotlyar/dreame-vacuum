@@ -16,7 +16,7 @@
     "network"
   ],
   "documentation": "https://dreame-vacuum.tasshack.com/configuration",
-  "iot_class": "cloud_polling",
+  "iot_class": "local_push",
   "issue_tracker": "https://github.com/Tasshack/dreame-vacuum/issues",
   "requirements": [
     "numpy",
